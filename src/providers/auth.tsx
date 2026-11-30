@@ -85,8 +85,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
-    // Revoking the token is best effort: signing out must also work offline.
-    await api.logout().catch(() => {});
+    // Best effort and not awaited, so a slow or offline server never delays signing out.
+    // The request reads the token and server address before clearSession changes them.
+    void api.logout().catch(() => {});
     await clearSession();
   }, [clearSession]);
 
