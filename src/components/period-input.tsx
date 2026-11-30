@@ -145,7 +145,7 @@ export function PeriodInput({ periodId, back }: { periodId: number; back?: boole
           <TextInput
             value={search}
             onChangeText={setSearch}
-            placeholder="Cari item, misal: generator"
+            placeholder="Cari item, misalnya generator"
             placeholderTextColor={Colors.textSubtle}
             accessibilityLabel="Cari item"
             autoCorrect={false}

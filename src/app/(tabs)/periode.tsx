@@ -34,7 +34,7 @@ function footnote(period: Period) {
 
 function badge(period: Period) {
   if (period.closed) return { label: 'Ditutup', tone: 'neutral' } as const;
-  if (period.partial) return { label: 'Terbuka · Parsial', tone: 'amber' } as const;
+  if (period.partial) return { label: 'Terbuka · parsial', tone: 'amber' } as const;
   return { label: 'Terbuka · lengkap', tone: 'success' } as const;
 }
 
@@ -103,7 +103,7 @@ export default function PeriodsScreen() {
 
   const body = () => {
     if (isLoading || error) return <QueryState error={error} onRetry={refetch} />;
-    if (!project) return <Message title="Belum ada proyek" onRetry={refetch} />;
+    if (!project) return <Message title="Belum ada proyek" detail="Buat proyek dari aplikasi web." onRetry={refetch} />;
     if (!query.data) return <QueryState error={query.error} onRetry={query.refetch} />;
 
     return (

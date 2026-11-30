@@ -152,7 +152,7 @@ export default function HomeScreen() {
               </AppText>
               <Pressable accessibilityRole="link" hitSlop={10} onPress={() => openInput(current.id)}>
                 <AppText weight="bold" color={Colors.primary}>
-                  Semua {detail.data.groups.length}
+                  Lihat semua ({detail.data.groups.length})
                 </AppText>
               </Pressable>
             </View>

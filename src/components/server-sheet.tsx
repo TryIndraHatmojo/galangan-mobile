@@ -22,7 +22,7 @@ export function ServerSheet({ onClose, onSaved }: { onClose: () => void; onSaved
     // An empty input means going back to the default.
     const next = url.trim() ? normalizeApiUrl(url) : DEFAULT_API_URL;
     if (!next) {
-      setError('Alamat server tidak valid.');
+      setError('Alamat server tidak valid. Contoh: 192.168.1.10:8000');
       return;
     }
     try {
@@ -43,21 +43,24 @@ export function ServerSheet({ onClose, onSaved }: { onClose: () => void; onSaved
           <AppText size={18} weight="bold">
             Pengaturan server
           </AppText>
-          <TextInput
-            value={url}
-            onChangeText={change}
-            accessibilityLabel="Alamat server"
-            placeholder={DEFAULT_API_URL}
-            placeholderTextColor={Colors.textSubtle}
-            keyboardType="url"
-            autoCapitalize="none"
-            autoCorrect={false}
-            returnKeyType="done"
-            onSubmitEditing={save}
-            style={styles.input}
-          />
+          <View style={styles.field}>
+            <AppText weight="semibold">Alamat server</AppText>
+            <TextInput
+              value={url}
+              onChangeText={change}
+              accessibilityLabel="Alamat server"
+              placeholder={DEFAULT_API_URL}
+              placeholderTextColor={Colors.textSubtle}
+              keyboardType="url"
+              autoCapitalize="none"
+              autoCorrect={false}
+              returnKeyType="done"
+              onSubmitEditing={save}
+              style={styles.input}
+            />
+          </View>
           <AppText size={12} color={Colors.textMuted}>
-            Default: {DEFAULT_API_URL}
+            Alamat bawaan: {DEFAULT_API_URL}
           </AppText>
           {error && (
             <AppText color={Colors.dangerText} accessibilityLiveRegion="polite">
@@ -65,7 +68,7 @@ export function ServerSheet({ onClose, onSaved }: { onClose: () => void; onSaved
             </AppText>
           )}
           <Button title="Simpan" onPress={save} />
-          <Button title="Gunakan default" variant="outline" onPress={() => change(DEFAULT_API_URL)} />
+          <Button title="Gunakan alamat bawaan" variant="outline" onPress={() => change(DEFAULT_API_URL)} />
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -83,6 +86,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     gap: 12,
   },
+  field: { gap: 8 },
   input: {
     height: 52,
     borderWidth: 1,
