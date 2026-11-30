@@ -4,7 +4,7 @@ import Svg, { Circle, Line, Polyline } from 'react-native-svg';
 
 import { AppText } from '@/components/ui/text';
 import { Colors } from '@/constants/theme';
-import { axisLabel, percent } from '@/lib/format';
+import { axisLabel, percent, periodLabel } from '@/lib/format';
 import type { Period } from '@/lib/types';
 
 const HEIGHT = 150;
@@ -59,7 +59,7 @@ export function SCurveChart({ history }: { history: Period[] }) {
         accessible
         accessibilityLabel={
           latest
-            ? `Kurva S. ${latest.label}: realisasi ${percent(latest.actual)}, rencana ${percent(latest.target)}.`
+            ? `Kurva S. ${periodLabel(latest.label)}: realisasi ${percent(latest.actual)}, rencana ${percent(latest.target)}.`
             : 'Kurva S. Belum ada realisasi.'
         }
         onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
