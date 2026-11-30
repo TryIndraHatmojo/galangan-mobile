@@ -1,5 +1,4 @@
 import { LogOut } from 'lucide-react-native';
-import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Card, ScreenHeader } from '@/components/ui/basics';
@@ -7,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { AppText } from '@/components/ui/text';
 import { Colors } from '@/constants/theme';
 import { getApiUrl } from '@/lib/api';
-import { confirm } from '@/lib/dialog';
 import { useAuth } from '@/providers/auth';
 
 const PERMISSION_LABELS: Record<string, string> = {
@@ -23,21 +21,7 @@ const PERMISSION_LABELS: Record<string, string> = {
 
 export default function ProfileScreen() {
   const { user, signOut } = useAuth();
-  const [busy, setBusy] = useState(false);
-
   if (!user) return null;
-
-  const askSignOut = () =>
-    confirm({
-      title: 'Keluar',
-      message: 'Anda perlu masuk lagi untuk memakai aplikasi.',
-      confirmText: 'Keluar',
-      destructive: true,
-      onConfirm: () => {
-        setBusy(true);
-        void signOut();
-      },
-    });
 
   return (
     <View style={styles.screen}>
@@ -69,7 +53,7 @@ export default function ProfileScreen() {
           <AppText selectable>{getApiUrl()}</AppText>
         </Card>
 
-        <Button title="Keluar" variant="outline" icon={LogOut} loading={busy} onPress={askSignOut} />
+        <Button title="Keluar" variant="outline" icon={LogOut} onPress={() => void signOut()} />
       </ScrollView>
     </View>
   );
