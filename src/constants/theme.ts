@@ -1,65 +1,51 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
-
-import '@/global.css';
-
-import { Platform } from 'react-native';
+// Design tokens sampled from the "Monitoring Galangan" canvas. The design is light only.
 
 export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
+  navy900: '#102E43',
+  navy800: '#12354B',
+  navy700: '#1F4A63',
+  navyTile: '#1D4051',
+  navyTrack: '#2A5068',
+  onNavyMuted: '#C7D8E0',
+  mint: '#6CE3C3',
+  mintLight: '#91F3DB',
+
+  primary: '#087E69',
+  primaryMuted: '#3F6F68',
+
+  background: '#F3F7F8',
+  surface: '#FFFFFF',
+  subtle: '#EDF3F5',
+  border: '#DBE5E8',
+  borderStrong: '#B8C9CE',
+
+  text: '#142B36',
+  textMuted: '#516675',
+  textSubtle: '#637683',
+
+  target: '#F8BF73',
+  planLine: '#C9861F',
+
+  amberBg: '#FDF0DC',
+  amberText: '#8C510E',
+  successBg: '#E0F4EE',
+  successText: '#075B53',
+  danger: '#A44820',
+  dangerOnNavy: '#FFB08A',
+  dangerBg: '#FBEEE7',
+  dangerText: '#6B3A1C',
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
-
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
-
-export const Spacing = {
-  half: 2,
-  one: 4,
-  two: 8,
-  three: 16,
-  four: 24,
-  five: 32,
-  six: 64,
+export const Fonts = {
+  regular: 'InstrumentSans_400Regular',
+  medium: 'InstrumentSans_500Medium',
+  semibold: 'InstrumentSans_600SemiBold',
+  bold: 'InstrumentSans_700Bold',
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+export const Radius = {
+  chip: 12,
+  control: 14,
+  card: 18,
+  hero: 20,
+} as const;
