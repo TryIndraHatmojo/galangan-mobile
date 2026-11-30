@@ -1,10 +1,10 @@
 # Build APK Galangan Mobile (siap install)
 
-Panduan membuat APK **release**: tinggal pasang di HP, tanpa Metro, tanpa laptop, bukan development build.
+Panduan membuat APK **release** yang dipasang langsung di HP dan berjalan tanpa Metro atau laptop.
 
 | Cara | Kapan dipakai | Tanda tangan APK |
 | --- | --- | --- |
-| [A. EAS Build (cloud)](#a-eas-build-cloud--disarankan) | APK yang dibagikan ke pengguna | Keystore milik project, disimpan di EAS |
+| [A. EAS Build (cloud)](#a-eas-build-cloud-disarankan) | APK yang dibagikan ke pengguna | Keystore milik project, disimpan di EAS |
 | [B. Gradle lokal](#b-build-lokal-dengan-gradle-windows) | Uji coba cepat di perangkat sendiri | Debug keystore (tidak untuk distribusi resmi) |
 
 ## Sebelum build
@@ -23,7 +23,7 @@ Panduan membuat APK **release**: tinggal pasang di HP, tanpa Metro, tanpa laptop
    - Alamat IP LAN hanya bisa diakses dari jaringan Wi-Fi yang sama. Untuk pengguna di luar jaringan, pakai server yang bisa diakses publik (sebaiknya HTTPS).
 3. Untuk rilis baru, naikkan `expo.version` di `app.json` (misalnya `1.0.0` menjadi `1.0.1`).
 
-## A. EAS Build (cloud) — disarankan
+## A. EAS Build (cloud), disarankan
 
 Tidak perlu Android Studio. Perlu akun Expo.
 
@@ -130,7 +130,7 @@ Buka aplikasi dengan Metro mati dan kabel dicabut. APK release langsung menampil
 | --- | --- |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` / "Aplikasi tidak terpasang" | Versi terpasang ditandatangani keystore lain. Uninstall dulu: `adb uninstall com.tryindrahatmojo.galanganmobile` (data login dan pengaturan server ikut terhapus). |
 | "Tidak dapat terhubung ke server" | Cek alamat di **Pengaturan server**. HP harus satu jaringan, server dijalankan dengan `php artisan serve --host=0.0.0.0`, dan firewall Windows mengizinkan port 8000. |
-| Alamat default masih yang lama | Alamat tertanam saat build, jadi build ulang. Alamat yang pernah disimpan pengguna di aplikasi tetap diutamakan; pilih **Gunakan default** lalu **Simpan**. |
+| Alamat default masih yang lama | Alamat tertanam saat build, jadi build ulang. Alamat yang pernah disimpan pengguna di aplikasi tetap diutamakan; pilih **Gunakan alamat bawaan** lalu **Simpan**. |
 | `ninja: error: mkdir(...): No such file or directory` | Ninja bawaan Android SDK tidak mendukung path panjang. Ganti `%LOCALAPPDATA%\Android\Sdk\cmake\3.22.1\bin\ninja.exe` dengan Ninja 1.12 atau lebih baru (simpan cadangan file lama). |
 
 ## Referensi
