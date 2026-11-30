@@ -38,7 +38,7 @@ function DeviationAlert({ value }: { value: number | null }) {
         </AppText>
         <AppText size={13} color={behind ? Colors.dangerText : Colors.successText}>
           {behind
-            ? 'Realisasi di bawah target. Terlambat dari rencana.'
+            ? 'Realisasi di bawah target.'
             : 'Realisasi sesuai atau melampaui target.'}
         </AppText>
       </View>
@@ -89,7 +89,7 @@ function Totals({ period }: { period: PeriodDetail }) {
     <Card style={styles.card}>
       <View style={styles.stats}>
         <Stat label="Realisasi fisik" value={percent(period.actual)} size={28} color={Colors.primary} />
-        <Stat label="Target rencana" value={percent(period.target)} size={28} />
+        <Stat label="Target" value={percent(period.target)} size={28} />
       </View>
       <DeviationAlert value={period.deviation} />
       <View style={styles.between}>
@@ -132,7 +132,7 @@ export default function ReviewScreen() {
 
   const askClose = () =>
     confirm({
-      title: `Tutup ${label}?`,
+      title: `Tutup periode ${label}?`,
       message: [
         missing > 0 ? `Masih ada ${formatNumber(missing)} tahap yang belum diukur.` : null,
         'Periode yang ditutup hanya bisa dibuka lagi dari aplikasi web.',

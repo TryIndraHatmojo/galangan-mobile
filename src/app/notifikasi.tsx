@@ -8,7 +8,7 @@ export default function NotificationsScreen() {
   return (
     <View style={styles.screen}>
       <ScreenHeader back title="Notifikasi" />
-      <Message title="Belum ada notifikasi" detail="Pemberitahuan proyek akan muncul di sini." />
+      <Message title="Notifikasi belum tersedia" />
     </View>
   );
 }

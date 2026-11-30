@@ -65,7 +65,7 @@ export function setUnauthorizedHandler(handler: (() => void) | null) {
 function messageFor(status: number, body: { message?: string; errors?: Record<string, string[]> }) {
   switch (status) {
     case 401:
-      return 'Sesi berakhir. Silakan masuk kembali.';
+      return 'Sesi berakhir. Silakan masuk lagi.';
     case 403:
       return body.message === 'Email belum diverifikasi.' ? body.message : 'Anda tidak punya akses.';
     case 404:
@@ -101,7 +101,7 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
     });
     text = await response.text();
   } catch {
-    throw new ApiError(0, `Tidak dapat terhubung ke server (${apiUrl}). Periksa jaringan Anda.`);
+    throw new ApiError(0, `Tidak dapat terhubung ke server (${apiUrl}). Periksa jaringan dan alamat server.`);
   } finally {
     clearTimeout(timer);
   }

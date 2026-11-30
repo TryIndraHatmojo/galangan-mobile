@@ -112,7 +112,7 @@ export default function StageInputScreen() {
             />
           </View>
           <AppText size={12} color={Colors.onNavyMuted}>
-            {preview.measured} dari {stages.length} tahap terukur · pratinjau dihitung ulang setiap perubahan
+            {preview.measured} dari {stages.length} tahap terukur · pratinjau diperbarui setiap kali nilai diubah
           </AppText>
         </View>
       </ScreenHeader>
@@ -120,7 +120,7 @@ export default function StageInputScreen() {
       <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
         {period.closed && (
           <AppText color={Colors.dangerText} style={styles.notice}>
-            Periode telah ditutup. Nilai hanya bisa dilihat.
+            Periode sudah ditutup. Nilai hanya bisa dilihat.
           </AppText>
         )}
         <View style={styles.columns}>
@@ -153,7 +153,7 @@ export default function StageInputScreen() {
           <Button title={editable ? 'Batal' : 'Kembali'} variant="outline" onPress={() => router.back()} />
           {editable && (
             <Button
-              title="Simpan progres"
+              title="Simpan realisasi"
               onPress={submit}
               loading={save.isPending}
               disabled={!dirty}

@@ -39,7 +39,7 @@ function Field({ label, secureTextEntry, ...props }: TextInputProps & { label: s
         {secureTextEntry && (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={revealed ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+            accessibilityLabel={revealed ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
             onPress={() => setRevealed(!revealed)}
             style={styles.reveal}>
             <Icon size={20} color={Colors.textMuted} />

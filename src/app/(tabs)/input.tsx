@@ -16,7 +16,7 @@ export default function InputTab() {
 
   const body = () => {
     if (isLoading || error) return <QueryState error={error} onRetry={refetch} />;
-    if (!project) return <Message title="Belum ada proyek" onRetry={refetch} />;
+    if (!project) return <Message title="Belum ada proyek" detail="Buat proyek dari aplikasi web." onRetry={refetch} />;
     if (!periods.data) return <QueryState error={periods.error} onRetry={periods.refetch} />;
     if (periods.data.length === 0) {
       return (
