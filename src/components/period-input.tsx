@@ -63,6 +63,7 @@ function GroupCard({ group, items, expanded, onToggle, onSelect }: GroupCardProp
               <AppText weight="medium">{item.name}</AppText>
               <AppText size={12} color={Colors.textMuted}>
                 Bobot {exactPercent(item.weight)} · {measuredCount(item)}/{item.stages.length} tahap
+                {item.previous_progress !== null && ` · sebelumnya ${percent(item.previous_progress)}`}
               </AppText>
             </View>
             <AppText weight="bold">{percent(item.progress)}</AppText>

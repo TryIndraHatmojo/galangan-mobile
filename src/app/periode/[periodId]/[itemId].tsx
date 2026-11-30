@@ -114,6 +114,11 @@ export default function StageInputScreen() {
           <AppText size={12} color={Colors.onNavyMuted}>
             {preview.measured} dari {stages.length} tahap terukur · pratinjau diperbarui setiap kali nilai diubah
           </AppText>
+          <AppText size={12} color={Colors.onNavyMuted}>
+            {item.previous_progress === null
+              ? 'Belum ada progres dari periode sebelumnya'
+              : `Progres item sebelumnya ${percent(item.previous_progress)}`}
+          </AppText>
         </View>
       </ScreenHeader>
 
