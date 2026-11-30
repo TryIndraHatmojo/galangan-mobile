@@ -23,6 +23,29 @@ npx expo install --fix      # fix incompatible package versions
 
 Run lint and typecheck before declaring any task done.
 
+## Git Commits
+
+Every agent that adds or changes code MUST commit that work before declaring the task done. This is standing permission to commit; it does not cover push.
+
+- Commit only after lint and typecheck pass.
+- Use semantic (Conventional Commits) format: `<type>(<scope>): <summary>`
+  - `type`: `feat`, `fix`, `refactor`, `perf`, `style`, `docs`, `test`, `build`, `ci`, `chore`
+  - `scope`: the feature or area touched, e.g. `login`, `periode`, `dashboard`
+- Write the summary and body in **Bahasa Indonesia**. Keep `type` and `scope` as above.
+- Summary: short, lowercase, no trailing period, says what changed (`tambah`, `perbaiki`, `ubah`, `hapus`).
+- Body: required. Explain clearly what changed and why.
+- One logical change per commit. Stage only the files you changed for the task, never unrelated edits or secrets such as `.env.local`.
+- Never commit directly to `main`; create a branch first.
+
+Example:
+
+```
+feat(login): tambah pengaturan alamat server
+
+- Pengguna bisa mengganti alamat server dari halaman login.
+- Default tetap mengikuti EXPO_PUBLIC_API_URL.
+```
+
 ## Navigation & Routing
 
 - Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.

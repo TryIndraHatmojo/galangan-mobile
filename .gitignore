@@ -44,3 +44,5 @@ example
 
 # graphify
 graphify-out/
+
+.claude/settings.json
