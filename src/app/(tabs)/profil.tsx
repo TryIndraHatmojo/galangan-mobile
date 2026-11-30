@@ -1,6 +1,8 @@
-import { LogOut } from 'lucide-react-native';
+import { LogOut, Server } from 'lucide-react-native';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { ServerSheet } from '@/components/server-sheet';
 import { Card, ScreenHeader } from '@/components/ui/basics';
 import { Button } from '@/components/ui/button';
 import { AppText } from '@/components/ui/text';
@@ -21,6 +23,8 @@ const PERMISSION_LABELS: Record<string, string> = {
 
 export default function ProfileScreen() {
   const { user, signOut } = useAuth();
+  const [serverOpen, setServerOpen] = useState(false);
+
   if (!user) return null;
 
   return (
@@ -51,10 +55,20 @@ export default function ProfileScreen() {
             Server
           </AppText>
           <AppText selectable>{getApiUrl()}</AppText>
+          <Button title="Ubah alamat server" variant="outline" icon={Server} onPress={() => setServerOpen(true)} />
         </Card>
 
         <Button title="Keluar" variant="outline" icon={LogOut} onPress={() => void signOut()} />
       </ScrollView>
+
+      {/* The session belongs to the old server, so changing the address signs out first. */}
+      {serverOpen && (
+        <ServerSheet
+          onClose={() => setServerOpen(false)}
+          beforeChange={signOut}
+          note="Setelah alamat diganti, Anda perlu masuk lagi."
+        />
+      )}
     </View>
   );
 }

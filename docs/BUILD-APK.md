@@ -18,7 +18,7 @@ Panduan membuat APK **release** yang dipasang langsung di HP dan berjalan tanpa 
    npx expo-doctor
    ```
 
-2. Tentukan alamat server. `EXPO_PUBLIC_API_URL` **tertanam di APK saat build** sebagai alamat default. Pengguna tetap bisa menggantinya lewat **Pengaturan server** di halaman login.
+2. Tentukan alamat server. `EXPO_PUBLIC_API_URL` **tertanam di APK saat build** sebagai alamat default. Pengguna tetap bisa menggantinya lewat **Pengaturan server** di halaman login atau **Ubah alamat server** di halaman Profil.
    - Isi tanpa `/api/v1`, contoh `http://192.168.1.18:8000`.
    - Alamat IP LAN hanya bisa diakses dari jaringan Wi-Fi yang sama. Untuk pengguna di luar jaringan, pakai server yang bisa diakses publik (sebaiknya HTTPS).
 3. Untuk rilis baru, naikkan `expo.version` di `app.json` (misalnya `1.0.0` menjadi `1.0.1`).

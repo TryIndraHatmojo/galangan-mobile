@@ -8,7 +8,18 @@ import { Colors, Fonts, Radius } from '@/constants/theme';
 import { DEFAULT_API_URL, getApiUrl, normalizeApiUrl, saveApiUrl } from '@/lib/api';
 
 // Mount only while open, so the input always starts from the address in use.
-export function ServerSheet({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
+export function ServerSheet({
+  onClose,
+  onSaved,
+  beforeChange,
+  note,
+}: {
+  onClose: () => void;
+  onSaved?: () => void;
+  /** Runs only when the address really changes, while the old one is still in use. */
+  beforeChange?: () => Promise<void>;
+  note?: string;
+}) {
   const insets = useSafeAreaInsets();
   const [url, setUrl] = useState(getApiUrl);
   const [error, setError] = useState<string | null>(null);
@@ -26,12 +37,13 @@ export function ServerSheet({ onClose, onSaved }: { onClose: () => void; onSaved
       return;
     }
     try {
+      if (next !== getApiUrl()) await beforeChange?.();
       await saveApiUrl(next);
     } catch {
       setError('Gagal menyimpan alamat server. Coba lagi.');
       return;
     }
-    onSaved();
+    onSaved?.();
     onClose();
   };
 
@@ -62,6 +74,7 @@ export function ServerSheet({ onClose, onSaved }: { onClose: () => void; onSaved
           <AppText size={12} color={Colors.textMuted}>
             Alamat bawaan: {DEFAULT_API_URL}
           </AppText>
+          {note && <AppText color={Colors.textMuted}>{note}</AppText>}
           {error && (
             <AppText color={Colors.dangerText} accessibilityLiveRegion="polite">
               {error}
