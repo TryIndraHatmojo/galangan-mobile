@@ -75,7 +75,7 @@ export default function StageInputScreen() {
   }
 
   const preview = itemPreview(item, stages);
-  const editable = can('realisasi.manage') && !period.closed;
+  const editable = can('realisasi.manage') && !period.closed && !item.cancelled;
 
   const submit = () =>
     save.mutate({ item: item.id, values: changes }, { onSuccess: () => setSaved(true) });
@@ -126,6 +126,11 @@ export default function StageInputScreen() {
         {period.closed && (
           <AppText color={Colors.dangerText} style={styles.notice}>
             Periode sudah ditutup. Nilai hanya bisa dilihat.
+          </AppText>
+        )}
+        {item.cancelled && (
+          <AppText color={Colors.dangerText} style={styles.notice}>
+            Item ini dibatalkan pada revisi periode ini. Nilai hanya bisa dilihat.
           </AppText>
         )}
         <View style={styles.columns}>

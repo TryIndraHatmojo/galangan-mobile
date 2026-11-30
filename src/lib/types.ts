@@ -58,6 +58,8 @@ export type Stage = {
 export type Item = {
   id: string;
   name: string;
+  /** Cancelled in this period's revision: weight 0, saving it returns 422. */
+  cancelled: boolean;
   weight: number;
   progress: number | null;
   contribution: number | null;
