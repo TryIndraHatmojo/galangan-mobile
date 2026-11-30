@@ -1,3 +1,4 @@
+import { storage } from './storage';
 import type {
   LoginPayload,
   MeasurementPayload,
@@ -8,8 +9,34 @@ import type {
   User,
 } from './types';
 
+// Accepts what people type: no scheme, trailing slashes or a pasted /api/v1.
+export function normalizeApiUrl(input: string) {
+  const value = input.trim().replace(/\/+$/, '').replace(/\/api(\/v1)?$/i, '');
+  const url = /^[a-z][a-z\d+.-]*:\/\//i.test(value) ? value : `http://${value}`;
+  // Host (name, IPv4 or [IPv6]), optional port, optional sub-path.
+  return /^https?:\/\/(\[[\da-f:.]+\]|[^\s/?#:[\]]+)(:\d+)?(\/[^\s?#]*)?$/i.test(url) ? url : null;
+}
+
 // 10.0.2.2 is the host machine as seen from the Android emulator.
-export const API_URL = (process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:8000').replace(/\/+$/, '');
+export const DEFAULT_API_URL =
+  normalizeApiUrl(process.env.EXPO_PUBLIC_API_URL || '') ?? 'http://10.0.2.2:8000';
+
+const API_URL_KEY = 'galangan.apiUrl';
+let apiUrl = DEFAULT_API_URL;
+
+export const getApiUrl = () => apiUrl;
+
+export async function loadApiUrl() {
+  const saved = await storage.get(API_URL_KEY).catch(() => null);
+  if (saved) apiUrl = saved;
+}
+
+// Only an override is stored, so a new default in the env file still applies.
+export async function saveApiUrl(url: string) {
+  if (url === DEFAULT_API_URL) await storage.remove(API_URL_KEY);
+  else await storage.set(API_URL_KEY, url);
+  apiUrl = url;
+}
 
 const TIMEOUT_MS = 30_000;
 
@@ -60,7 +87,7 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
   let response: Response;
   let text: string;
   try {
-    response = await fetch(`${API_URL}/api/v1${path}`, {
+    response = await fetch(`${apiUrl}/api/v1${path}`, {
       method,
       signal: controller.signal,
       headers: {
@@ -72,7 +99,7 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
     });
     text = await response.text();
   } catch {
-    throw new ApiError(0, `Tidak dapat terhubung ke server (${API_URL}). Periksa jaringan Anda.`);
+    throw new ApiError(0, `Tidak dapat terhubung ke server (${apiUrl}). Periksa jaringan Anda.`);
   } finally {
     clearTimeout(timer);
   }

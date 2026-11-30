@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, use, useCallback, useEffect, useState, type ReactNode } from 'react';
 
-import { api, setToken, setUnauthorizedHandler } from '@/lib/api';
+import { api, loadApiUrl, setToken, setUnauthorizedHandler } from '@/lib/api';
 import { storage } from '@/lib/storage';
 import type { LoginPayload, Permission, User } from '@/lib/types';
 
@@ -41,6 +41,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     async function restore() {
       try {
+        // The server address must be in place before the first request.
+        await loadApiUrl();
         const [token, cached] = await Promise.all([storage.get(TOKEN_KEY), storage.get(USER_KEY)]);
         if (!token || !cached || !active) return;
         setToken(token);

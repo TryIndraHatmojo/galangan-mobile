@@ -1,6 +1,6 @@
 import * as Device from 'expo-device';
 import { StatusBar } from 'expo-status-bar';
-import { Ship } from 'lucide-react-native';
+import { Eye, EyeOff, Server, Ship } from 'lucide-react-native';
 import { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -13,23 +13,39 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ServerSheet } from '@/components/server-sheet';
 import { Button } from '@/components/ui/button';
 import { AppText } from '@/components/ui/text';
 import { Colors, Fonts, Radius } from '@/constants/theme';
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/providers/auth';
 
-function Field({ label, ...props }: TextInputProps & { label: string }) {
+function Field({ label, secureTextEntry, ...props }: TextInputProps & { label: string }) {
+  const [revealed, setRevealed] = useState(false);
+  const Icon = revealed ? EyeOff : Eye;
+
   return (
     <View style={styles.field}>
       <AppText weight="semibold">{label}</AppText>
-      <TextInput
-        {...props}
-        accessibilityLabel={label}
-        placeholderTextColor={Colors.textSubtle}
-        autoCorrect={false}
-        style={styles.input}
-      />
+      <View>
+        <TextInput
+          {...props}
+          secureTextEntry={secureTextEntry && !revealed}
+          accessibilityLabel={label}
+          placeholderTextColor={Colors.textSubtle}
+          autoCorrect={false}
+          style={[styles.input, secureTextEntry && styles.inputSecure]}
+        />
+        {secureTextEntry && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={revealed ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+            onPress={() => setRevealed(!revealed)}
+            style={styles.reveal}>
+            <Icon size={20} color={Colors.textMuted} />
+          </Pressable>
+        )}
+      </View>
     </View>
   );
 }
@@ -44,6 +60,15 @@ export default function LoginScreen() {
   const [useRecovery, setUseRecovery] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [serverOpen, setServerOpen] = useState(false);
+
+  // A pending two-factor step or error belongs to the previous server.
+  const resetAttempt = () => {
+    setNeedsCode(false);
+    setUseRecovery(false);
+    setCode('');
+    setError(null);
+  };
 
   const submit = async () => {
     if (busy) return;
@@ -148,8 +173,21 @@ export default function LoginScreen() {
           )}
 
           <Button title="Masuk" onPress={submit} loading={busy} />
+
+          <Pressable
+            accessibilityRole="button"
+            disabled={busy}
+            onPress={() => setServerOpen(true)}
+            style={styles.server}>
+            <Server size={16} color={Colors.primary} />
+            <AppText weight="semibold" color={Colors.primary}>
+              Pengaturan server
+            </AppText>
+          </Pressable>
         </View>
       </ScrollView>
+
+      {serverOpen && <ServerSheet onClose={() => setServerOpen(false)} onSaved={resetAttempt} />}
     </KeyboardAvoidingView>
   );
 }
@@ -186,6 +224,23 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.regular,
     fontSize: 16,
     color: Colors.text,
+  },
+  inputSecure: { paddingRight: 52 },
+  reveal: {
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    bottom: 0,
+    width: 52,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  server: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    minHeight: 44,
   },
   error: { backgroundColor: Colors.dangerBg, borderRadius: Radius.chip, padding: 12 },
 });

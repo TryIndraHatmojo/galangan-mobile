@@ -6,7 +6,7 @@ import { Card, ScreenHeader } from '@/components/ui/basics';
 import { Button } from '@/components/ui/button';
 import { AppText } from '@/components/ui/text';
 import { Colors } from '@/constants/theme';
-import { API_URL } from '@/lib/api';
+import { getApiUrl } from '@/lib/api';
 import { confirm } from '@/lib/dialog';
 import { useAuth } from '@/providers/auth';
 
@@ -66,7 +66,7 @@ export default function ProfileScreen() {
           <AppText size={12} color={Colors.textMuted}>
             Server
           </AppText>
-          <AppText selectable>{API_URL}</AppText>
+          <AppText selectable>{getApiUrl()}</AppText>
         </Card>
 
         <Button title="Keluar" variant="outline" icon={LogOut} loading={busy} onPress={askSignOut} />
