@@ -75,7 +75,9 @@ function messageFor(status: number, body: { message?: string; errors?: Record<st
     case 429:
       return 'Terlalu banyak percobaan. Coba lagi dalam satu menit.';
     default:
-      return `Server bermasalah (${status}). Coba lagi.`;
+      return status >= 400 && status < 500
+        ? `Permintaan ditolak server (${status}). Muat ulang lalu coba lagi.`
+        : `Server bermasalah (${status}). Coba lagi.`;
   }
 }
 

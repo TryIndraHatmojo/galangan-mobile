@@ -18,6 +18,15 @@ export default function InputTab() {
     if (isLoading || error) return <QueryState error={error} onRetry={refetch} />;
     if (!project) return <Message title="Belum ada proyek" onRetry={refetch} />;
     if (!periods.data) return <QueryState error={periods.error} onRetry={periods.refetch} />;
+    if (periods.data.length === 0) {
+      return (
+        <Message
+          title="Belum ada periode laporan"
+          detail="Buat periode dari aplikasi web."
+          onRetry={periods.refetch}
+        />
+      );
+    }
     return (
       <Message
         title="Tidak ada periode terbuka"
