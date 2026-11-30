@@ -1,6 +1,6 @@
 # Galangan Mobile
 
-Starter React Native dengan Expo SDK 58, Expo Router, TypeScript, dan Expo Development Build. Halaman awal ada di `src/app/index.tsx`. Ubah `expo.android.package` di `app.json` sebelum rilis jika aplikasi akan menggunakan identitas paket lain.
+Aplikasi mobile untuk mencatat realisasi progres proyek galangan, dibuat dengan Expo SDK 58, Expo Router, TypeScript, dan Expo Development Build. Halaman awal ada di `src/app/(tabs)/index.tsx`. Ubah `expo.android.package` di `app.json` sebelum rilis jika aplikasi akan menggunakan identitas paket lain.
 
 ## Build pertama di Windows
 
@@ -28,7 +28,6 @@ Jalankan dari folder project:
 
 ```powershell
 npm ci
-git init
 npx eas-cli@latest login
 npx eas-cli@latest build --platform android --profile development
 ```
@@ -36,3 +35,5 @@ npx eas-cli@latest build --platform android --profile development
 Saat pertama kali, ikuti prompt untuk menautkan project ke akun Expo dan menyiapkan keystore Android. Pasang APK dari halaman build ke HP, lalu jalankan `npm start` di laptop. Untuk debugging melalui Wi-Fi, gunakan jaringan yang sama atau jalankan `npm start -- --tunnel` jika jaringan lokal memblokir koneksi.
 
 Panduan resmi [build lokal Expo](https://docs.expo.dev/guides/local-app-development/) dan [EAS Build](https://docs.expo.dev/build/setup/).
+
+Untuk membuat APK yang siap dipasang, ikuti [panduan build APK](docs/BUILD-APK.md).
