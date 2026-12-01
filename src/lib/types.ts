@@ -40,19 +40,30 @@ export type Period = {
   closed_at: string | null;
 };
 
+/** Latest value filled in an earlier period. Information only, never copied into `value`. */
+export type PreviousValue = {
+  value: number;
+  period_id: number;
+  period_label: string;
+};
+
 export type Stage = {
   id: string;
   name: string;
   weight: number;
   value: number | null;
+  previous: PreviousValue | null;
 };
 
 export type Item = {
   id: string;
   name: string;
+  /** Cancelled in this period's revision: weight 0, saving it returns 422. */
+  cancelled: boolean;
   weight: number;
   progress: number | null;
   contribution: number | null;
+  previous_progress: number | null;
   stages: Stage[];
 };
 

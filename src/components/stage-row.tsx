@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { AppText } from '@/components/ui/text';
 import { Colors, Fonts, Radius } from '@/constants/theme';
-import { exactPercent } from '@/lib/format';
+import { exactPercent, periodLabel } from '@/lib/format';
 import { clampValue } from '@/lib/progress';
 import type { Stage } from '@/lib/types';
 
@@ -23,7 +23,8 @@ type StageRowProps = {
 export function StageRow({ stage, active, disabled, onActivate, onChange }: StageRowProps) {
   // Text being typed; `null` while the field is not being edited.
   const [draft, setDraft] = useState<string | null>(null);
-  const { value } = stage;
+  const { value, previous } = stage;
+  const lower = previous !== null && value !== null && value < previous.value;
 
   const set = (next: number | null) => {
     setDraft(null);
@@ -85,9 +86,32 @@ export function StageRow({ stage, active, disabled, onActivate, onChange }: Stag
         {stepButton(1, 'Tambah', Plus)}
       </View>
 
+      {/* Full width: beside the stepper the date would wrap on narrow phones. */}
+      <View style={styles.previous}>
+        <AppText size={12} color={Colors.textMuted}>
+          {previous
+            ? `Sebelumnya ${exactPercent(previous.value)} · ${periodLabel(previous.period_label)}`
+            : 'Belum pernah diukur'}
+        </AppText>
+        {lower && (
+          <AppText size={12} color={Colors.amberText} accessibilityLiveRegion="polite">
+            Lebih rendah dari nilai sebelumnya ({exactPercent(previous.value)})
+          </AppText>
+        )}
+      </View>
+
       {active && !disabled && (
         <View style={styles.quick}>
           <View style={styles.chips}>
+            {previous && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected: value === previous.value }}
+                onPress={() => set(previous.value)}
+                style={[styles.chip, value === previous.value && styles.chipSelected]}>
+                <AppText weight="bold">Sama ({exactPercent(previous.value)})</AppText>
+              </Pressable>
+            )}
             {QUICK_VALUES.map((quick) => (
               <Pressable
                 key={quick}
@@ -121,8 +145,9 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   active: { borderColor: Colors.primary },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 6, padding: 10, paddingLeft: 14 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 6, padding: 10, paddingBottom: 6, paddingLeft: 14 },
   name: { flex: 1, minHeight: 44, justifyContent: 'center' },
+  previous: { paddingHorizontal: 14, paddingBottom: 10, gap: 2 },
   step: {
     width: 44,
     height: 44,

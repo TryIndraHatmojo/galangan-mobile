@@ -23,8 +23,10 @@ type GroupCardProps = {
 
 function GroupCard({ group, items, expanded, onToggle, onSelect }: GroupCardProps) {
   const stageCount = group.items[0]?.stages.length ?? 0;
-  const measured = group.items.reduce((sum, item) => sum + measuredCount(item), 0);
-  const expected = group.items.length * stageCount;
+  // Cancelled items cannot be filled, so they do not count towards completeness.
+  const active = group.items.filter((item) => !item.cancelled);
+  const measured = active.reduce((sum, item) => sum + measuredCount(item), 0);
+  const expected = active.length * stageCount;
   const Chevron = expanded ? ChevronUp : ChevronDown;
 
   return (
@@ -46,7 +48,7 @@ function GroupCard({ group, items, expanded, onToggle, onSelect }: GroupCardProp
         <ProgressBar value={group.progress} height={expanded ? 5 : 4} />
         {expanded && (
           <AppText size={12} color={Colors.textMuted}>
-            Bobot {percent(group.weight)} · {group.items.length} item × {stageCount} tahap ·{' '}
+            Bobot {percent(group.weight)} · {active.length} item × {stageCount} tahap ·{' '}
             {measured === expected ? 'lengkap' : `${formatNumber(measured)}/${formatNumber(expected)} terukur`}
           </AppText>
         )}
@@ -60,12 +62,21 @@ function GroupCard({ group, items, expanded, onToggle, onSelect }: GroupCardProp
             onPress={() => onSelect(item)}
             style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
             <View style={styles.flex}>
-              <AppText weight="medium">{item.name}</AppText>
+              <AppText weight="medium" color={item.cancelled ? Colors.textMuted : Colors.text}>
+                {item.name}
+              </AppText>
               <AppText size={12} color={Colors.textMuted}>
                 Bobot {exactPercent(item.weight)} · {measuredCount(item)}/{item.stages.length} tahap
+                {item.previous_progress !== null && ` · sebelumnya ${percent(item.previous_progress)}`}
               </AppText>
             </View>
-            <AppText weight="bold">{percent(item.progress)}</AppText>
+            {item.cancelled ? (
+              <AppText size={12} weight="bold" color={Colors.amberText} style={styles.cancelled}>
+                Dibatalkan
+              </AppText>
+            ) : (
+              <AppText weight="bold">{percent(item.progress)}</AppText>
+            )}
             <ChevronRight size={18} color={Colors.textMuted} />
           </Pressable>
         ))}
@@ -225,4 +236,10 @@ const styles = StyleSheet.create({
     borderTopColor: Colors.subtle,
   },
   pressed: { backgroundColor: Colors.background },
+  cancelled: {
+    backgroundColor: Colors.amberBg,
+    borderRadius: Radius.chip,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
 });
