@@ -64,11 +64,6 @@ export function StageRow({ stage, active, disabled, onActivate, onChange }: Stag
           <AppText size={12} color={Colors.textMuted}>
             Bobot {exactPercent(stage.weight)}
           </AppText>
-          <AppText size={12} color={Colors.textMuted}>
-            {previous
-              ? `Sebelumnya ${exactPercent(previous.value)} · ${periodLabel(previous.period_label)}`
-              : 'Belum pernah diukur'}
-          </AppText>
         </Pressable>
 
         {stepButton(-1, 'Kurangi', Minus)}
@@ -91,11 +86,19 @@ export function StageRow({ stage, active, disabled, onActivate, onChange }: Stag
         {stepButton(1, 'Tambah', Plus)}
       </View>
 
-      {lower && (
-        <AppText size={12} color={Colors.amberText} style={styles.lower} accessibilityLiveRegion="polite">
-          Lebih rendah dari nilai sebelumnya ({exactPercent(previous.value)})
+      {/* Full width: beside the stepper the date would wrap on narrow phones. */}
+      <View style={styles.previous}>
+        <AppText size={12} color={Colors.textMuted}>
+          {previous
+            ? `Sebelumnya ${exactPercent(previous.value)} · ${periodLabel(previous.period_label)}`
+            : 'Belum pernah diukur'}
         </AppText>
-      )}
+        {lower && (
+          <AppText size={12} color={Colors.amberText} accessibilityLiveRegion="polite">
+            Lebih rendah dari nilai sebelumnya ({exactPercent(previous.value)})
+          </AppText>
+        )}
+      </View>
 
       {active && !disabled && (
         <View style={styles.quick}>
@@ -142,9 +145,9 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   active: { borderColor: Colors.primary },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 6, padding: 10, paddingLeft: 14 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 6, padding: 10, paddingBottom: 6, paddingLeft: 14 },
   name: { flex: 1, minHeight: 44, justifyContent: 'center' },
-  lower: { paddingHorizontal: 14, paddingBottom: 10 },
+  previous: { paddingHorizontal: 14, paddingBottom: 10, gap: 2 },
   step: {
     width: 44,
     height: 44,
