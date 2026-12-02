@@ -50,6 +50,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Screen name="periode/[periodId]/index" />
         <Stack.Screen name="periode/[periodId]/[itemId]" />
         <Stack.Screen name="periode/[periodId]/tinjau" />
+        <Stack.Screen name="persetujuan/[submissionId]" />
         <Stack.Screen name="notifikasi" />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn} redirectTo="/">
