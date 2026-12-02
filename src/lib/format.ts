@@ -43,6 +43,21 @@ export function formatDate(value: string) {
   return `${day} ${MONTHS[month - 1]} ${year}`;
 }
 
+/** "2 Des 2026, 10.15" from an ISO timestamp, in the device's time zone. */
+export function formatDateTime(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return EMPTY;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}, ${pad(date.getHours())}.${pad(date.getMinutes())}`;
+}
+
+/** "245 KB", "1,2 MB" */
+export function fileSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${formatNumber(bytes / 1024, 0, 0)} KB`;
+  return `${formatNumber(bytes / (1024 * 1024), 0, 1)} MB`;
+}
+
 /** "30 Sep – 6 Okt 2020" */
 export function dateRange(start: string, end: string) {
   const a = parseDate(start);

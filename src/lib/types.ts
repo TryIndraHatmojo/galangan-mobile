@@ -3,6 +3,7 @@
 export type Permission =
   | 'ringkasan.view'
   | 'realisasi.manage'
+  | 'realisasi.approve'
   | 'proyek.manage'
   | 'form-builder.manage'
   | 'wbs.manage'
@@ -96,8 +97,62 @@ export type LoginPayload = {
   recovery_code?: string;
 };
 
-/** Stage values to store for one item; `null` removes the measurement. */
-export type MeasurementPayload = {
+export type SubmissionStatus = 'pending' | 'approved' | 'rejected';
+
+export type Attachment = {
+  id: number;
+  kind: 'photo' | 'document';
+  name: string;
+  mime: string;
+  size: number;
+  /** Behind auth: requests must carry the Bearer token. */
+  url: string;
+};
+
+export type Submission = {
+  id: number;
+  period_id: number;
+  item_id: string;
+  status: SubmissionStatus;
+  /** Stage id to value; `null` removes the measurement once approved. */
+  values: Record<string, number | null>;
+  notes: string | null;
+  submitted_by: { id: number; name: string };
+  submitted_at: string;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  review_note: string | null;
+  attachments: Attachment[];
+};
+
+export type PendingSubmission = Submission & {
+  project_id: number;
+  project_name: string;
+  period_label: string;
+  item_name: string;
+  /** Stage id to stage name. */
+  stages: Record<string, string>;
+};
+
+export type SubmissionResult = {
+  period: Period;
+  item: { id: string; name: string; progress: number | null };
+  submission: Submission;
+};
+
+/** A file picked on the device that is not uploaded yet. */
+export type LocalFile = {
+  uri: string;
+  name: string;
+  mimeType: string;
+  size?: number;
+};
+
+/** One item's realization submitted for approval; `null` removes a stage value. */
+export type SubmissionPayload = {
   item: string;
   values: Record<string, number | null>;
+  notes?: string;
+  photos: LocalFile[];
+  documents: LocalFile[];
 };
