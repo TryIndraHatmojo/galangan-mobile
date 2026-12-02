@@ -36,6 +36,14 @@
       ],
       "expo-secure-store",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Izinkan Galangan Mobile mengakses galeri untuk melampirkan foto dokumentasi.",
+          "cameraPermission": "Izinkan Galangan Mobile memakai kamera untuk memotret dokumentasi pekerjaan.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-build-properties",
         {
           "android": {
