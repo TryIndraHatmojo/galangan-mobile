@@ -14,21 +14,20 @@ const TYPED_VALUE = /^\d{0,3}([.,]\d{0,4})?$/;
 
 type StageRowProps = {
   stage: Stage;
-  active: boolean;
+  /** The value being entered; `stage.value` is the approved one. */
+  value: number | null;
   disabled: boolean;
-  onActivate: () => void;
   onChange: (value: number | null) => void;
 };
 
-export function StageRow({ stage, active, disabled, onActivate, onChange }: StageRowProps) {
+export function StageRow({ stage, value, disabled, onChange }: StageRowProps) {
   // Text being typed; `null` while the field is not being edited.
   const [draft, setDraft] = useState<string | null>(null);
-  const { value, previous } = stage;
+  const { previous } = stage;
   const lower = previous !== null && value !== null && value < previous.value;
 
   const set = (next: number | null) => {
     setDraft(null);
-    onActivate();
     onChange(next);
   };
 
@@ -57,14 +56,14 @@ export function StageRow({ stage, active, disabled, onActivate, onChange }: Stag
   );
 
   return (
-    <View style={[styles.card, active && styles.active]}>
+    <View style={styles.card}>
       <View style={styles.row}>
-        <Pressable accessibilityRole="button" onPress={onActivate} style={styles.name}>
-          <AppText weight="bold">{stage.name}</AppText>
+        <View style={styles.name}>
+          <AppText weight="bold">Realisasi (0–100%)</AppText>
           <AppText size={12} color={Colors.textMuted}>
-            Bobot {exactPercent(stage.weight)}
+            Bobot tahap {exactPercent(stage.weight)}
           </AppText>
-        </Pressable>
+        </View>
 
         {stepButton(-1, 'Kurangi', Minus)}
         <TextInput
@@ -75,10 +74,7 @@ export function StageRow({ stage, active, disabled, onActivate, onChange }: Stag
           editable={!disabled}
           keyboardType="decimal-pad"
           selectTextOnFocus
-          onFocus={() => {
-            setDraft(value === null ? '' : exactPercent(value).replace('%', ''));
-            onActivate();
-          }}
+          onFocus={() => setDraft(value === null ? '' : exactPercent(value).replace('%', ''))}
           onBlur={() => setDraft(null)}
           onChangeText={type}
           style={styles.value}
@@ -100,7 +96,7 @@ export function StageRow({ stage, active, disabled, onActivate, onChange }: Stag
         )}
       </View>
 
-      {active && !disabled && (
+      {!disabled && (
         <View style={styles.quick}>
           <View style={styles.chips}>
             {previous && (
@@ -144,7 +140,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
   },
-  active: { borderColor: Colors.primary },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6, padding: 10, paddingBottom: 6, paddingLeft: 14 },
   name: { flex: 1, minHeight: 44, justifyContent: 'center' },
   previous: { paddingHorizontal: 14, paddingBottom: 10, gap: 2 },

@@ -16,6 +16,8 @@ export function itemPreview(item: Item, stages: Stage[]) {
 
 export const measuredCount = (item: Item) => item.stages.filter((s) => s.value !== null).length;
 
+export const pendingCount = (item: Item) => item.stages.filter((s) => s.submission?.status === 'pending').length;
+
 export const roundValue = (value: number) => Math.round(value * 10_000) / 10_000;
 
 export const clampValue = (value: number) => roundValue(Math.min(100, Math.max(0, value)));

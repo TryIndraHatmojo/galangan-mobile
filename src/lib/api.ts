@@ -136,11 +136,12 @@ const periodPath = (project: number, period: number) => `/projects/${project}/pe
 
 const filePart = (file: LocalFile) => ({ uri: file.uri, name: file.name, type: file.mimeType }) as unknown as Blob;
 
-function submissionForm({ item, values, notes, photos, documents }: SubmissionPayload) {
+function submissionForm({ item, stage, value, notes, photos, documents }: SubmissionPayload) {
   const form = new FormData();
   form.append('item', item);
-  // An empty value tells the server to remove that stage's measurement.
-  for (const [stage, value] of Object.entries(values)) form.append(`values[${stage}]`, value === null ? '' : String(value));
+  form.append('stage', stage);
+  // An empty value tells the server to remove the stage's measurement.
+  form.append('value', value === null ? '' : String(value));
   if (notes?.trim()) form.append('notes', notes.trim());
   photos.forEach((file) => form.append('photos[]', filePart(file)));
   documents.forEach((file) => form.append('documents[]', filePart(file)));

@@ -1,4 +1,4 @@
-// One submission: who sent it and when, the values, notes, files, and the review outcome.
+// One submission: who sent it and when, the value, notes, files, and the review outcome.
 import { StyleSheet, View } from 'react-native';
 
 import { AttachmentList } from '@/components/attachment-list';
@@ -14,33 +14,10 @@ export const STATUS_BADGE: Record<SubmissionStatus, { label: string; tone: 'ambe
   rejected: { label: 'Ditolak', tone: 'danger' },
 };
 
-type Props = {
-  submission: Submission;
-  /** Stage id to name; stages missing here are skipped. */
-  stageNames: Record<string, string>;
-};
+export const submittedValue = (submission: Submission) =>
+  submission.value === null ? 'Dikosongkan' : exactPercent(submission.value);
 
-export function SubmissionValues({ submission, stageNames }: Props) {
-  const rows = Object.entries(submission.values).filter(([id]) => id in stageNames);
-  if (rows.length === 0) return null;
-
-  return (
-    <View style={styles.values}>
-      {rows.map(([id, value]) => (
-        <View key={id} style={styles.valueRow}>
-          <AppText style={styles.valueName} numberOfLines={2}>
-            {stageNames[id]}
-          </AppText>
-          <AppText weight="bold" color={value === null ? Colors.textMuted : Colors.text}>
-            {value === null ? 'Dikosongkan' : exactPercent(value)}
-          </AppText>
-        </View>
-      ))}
-    </View>
-  );
-}
-
-export function SubmissionCard({ submission, stageNames }: Props) {
+export function SubmissionCard({ submission }: { submission: Submission }) {
   const badge = STATUS_BADGE[submission.status];
 
   return (
@@ -55,7 +32,9 @@ export function SubmissionCard({ submission, stageNames }: Props) {
         <Badge label={badge.label} tone={badge.tone} />
       </View>
 
-      <SubmissionValues submission={submission} stageNames={stageNames} />
+      <AppText size={18} weight="bold" color={submission.value === null ? Colors.textMuted : Colors.text}>
+        {submittedValue(submission)}
+      </AppText>
 
       {submission.notes && (
         <View style={styles.block}>
@@ -85,8 +64,5 @@ const styles = StyleSheet.create({
   card: { gap: 12 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   headText: { flex: 1, gap: 2 },
-  values: { gap: 6 },
-  valueRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
-  valueName: { flex: 1 },
   block: { gap: 2 },
 });

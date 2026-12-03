@@ -54,6 +54,8 @@ export type Stage = {
   weight: number;
   value: number | null;
   previous: PreviousValue | null;
+  /** Newest submission of this stage in the period, by any user. */
+  submission: Submission | null;
 };
 
 export type Item = {
@@ -113,9 +115,10 @@ export type Submission = {
   id: number;
   period_id: number;
   item_id: string;
+  stage_id: string;
   status: SubmissionStatus;
-  /** Stage id to value; `null` removes the measurement once approved. */
-  values: Record<string, number | null>;
+  /** `null` removes the measurement once approved. */
+  value: number | null;
   notes: string | null;
   submitted_by: { id: number; name: string };
   submitted_at: string;
@@ -130,8 +133,7 @@ export type PendingSubmission = Submission & {
   project_name: string;
   period_label: string;
   item_name: string;
-  /** Stage id to stage name. */
-  stages: Record<string, string>;
+  stage_name: string;
 };
 
 export type SubmissionResult = {
@@ -148,10 +150,11 @@ export type LocalFile = {
   size?: number;
 };
 
-/** One item's realization submitted for approval; `null` removes a stage value. */
+/** One stage's realization submitted for approval; a `null` value removes the measurement. */
 export type SubmissionPayload = {
   item: string;
-  values: Record<string, number | null>;
+  stage: string;
+  value: number | null;
   notes?: string;
   photos: LocalFile[];
   documents: LocalFile[];

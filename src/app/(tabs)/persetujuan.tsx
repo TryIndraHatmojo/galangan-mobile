@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { Badge, Card, Message, QueryState, ScreenHeader } from '@/components/ui/basics';
+import { submittedValue } from '@/components/submission-card';
 import { AppText } from '@/components/ui/text';
 import { Colors } from '@/constants/theme';
 import { usePendingSubmissions } from '@/hooks/queries';
@@ -13,6 +14,7 @@ import { useAuth } from '@/providers/auth';
 
 function SubmissionRow({ submission, own, onPress }: { submission: PendingSubmission; own: boolean; onPress: () => void }) {
   const files = submission.attachments.length;
+  const extras = [files > 0 && `${files} lampiran`, submission.notes && 'Ada catatan'].filter(Boolean);
 
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => pressed && styles.pressed}>
@@ -25,17 +27,20 @@ function SubmissionRow({ submission, own, onPress }: { submission: PendingSubmis
             <AppText size={16} weight="bold">
               {submission.item_name}
             </AppText>
+            <AppText>
+              {submission.stage_name} · <AppText weight="bold">{submittedValue(submission)}</AppText>
+            </AppText>
           </View>
           {own && <Badge label="Milik Anda" tone="neutral" />}
         </View>
         <AppText size={13} color={Colors.textMuted}>
           {submission.submitted_by.name} · {formatDateTime(submission.submitted_at)}
         </AppText>
-        <AppText size={12} color={Colors.textMuted}>
-          {Object.keys(submission.values).length} tahap
-          {files > 0 && ` · ${files} lampiran`}
-          {submission.notes && ' · ada catatan'}
-        </AppText>
+        {extras.length > 0 && (
+          <AppText size={12} color={Colors.textMuted}>
+            {extras.join(' · ')}
+          </AppText>
+        )}
       </Card>
     </Pressable>
   );

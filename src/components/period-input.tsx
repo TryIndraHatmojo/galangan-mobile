@@ -8,22 +8,20 @@ import { ProgressBar, QueryState, ScreenHeader } from '@/components/ui/basics';
 import { Button } from '@/components/ui/button';
 import { AppText } from '@/components/ui/text';
 import { Colors, Fonts, Radius } from '@/constants/theme';
-import { usePeriodDetail, useSubmissions } from '@/hooks/queries';
+import { usePeriodDetail } from '@/hooks/queries';
 import { dateRange, exactPercent, formatNumber, percent, periodLabel } from '@/lib/format';
-import { measuredCount } from '@/lib/progress';
+import { measuredCount, pendingCount } from '@/lib/progress';
 import type { Group, Item } from '@/lib/types';
 
 type GroupCardProps = {
   group: Group;
   items: Item[];
-  /** Item ids that have a submission waiting for approval. */
-  pendingItems: Set<string>;
   expanded: boolean;
   onToggle: () => void;
   onSelect: (item: Item) => void;
 };
 
-function GroupCard({ group, items, pendingItems, expanded, onToggle, onSelect }: GroupCardProps) {
+function GroupCard({ group, items, expanded, onToggle, onSelect }: GroupCardProps) {
   const stageCount = group.items[0]?.stages.length ?? 0;
   // Cancelled items cannot be filled, so they do not count towards completeness.
   const active = group.items.filter((item) => !item.cancelled);
@@ -71,9 +69,9 @@ function GroupCard({ group, items, pendingItems, expanded, onToggle, onSelect }:
                 Bobot {exactPercent(item.weight)} · {measuredCount(item)}/{item.stages.length} tahap
                 {item.previous_progress !== null && ` · sebelumnya ${percent(item.previous_progress)}`}
               </AppText>
-              {pendingItems.has(item.id) && (
+              {pendingCount(item) > 0 && (
                 <AppText size={12} weight="bold" color={Colors.amberText}>
-                  Menunggu persetujuan
+                  {pendingCount(item)} tahap menunggu persetujuan
                 </AppText>
               )}
             </View>
@@ -94,7 +92,6 @@ function GroupCard({ group, items, pendingItems, expanded, onToggle, onSelect }:
 export function PeriodInput({ periodId, back }: { periodId: number; back?: boolean }) {
   const router = useRouter();
   const query = usePeriodDetail(periodId);
-  const submissions = useSubmissions(periodId);
   const [search, setSearch] = useState('');
   // `null` until the user toggles something: the first group starts open.
   const [opened, setOpened] = useState<string[] | null>(null);
@@ -120,17 +117,13 @@ export function PeriodInput({ periodId, back }: { periodId: number; back?: boole
     }))
     .filter((row) => !term || row.items.length > 0);
 
-  const pendingItems = new Set(
-    (submissions.data ?? []).filter((entry) => entry.status === 'pending').map((entry) => entry.item_id),
-  );
-
   const open = opened ?? (groups[0] ? [groups[0].id] : []);
   const toggle = (id: string) =>
     setOpened(open.includes(id) ? open.filter((other) => other !== id) : [...open, id]);
 
   const refresh = async () => {
     setRefreshing(true);
-    await Promise.all([query.refetch(), submissions.refetch()]);
+    await query.refetch();
     setRefreshing(false);
   };
 
@@ -193,7 +186,6 @@ export function PeriodInput({ periodId, back }: { periodId: number; back?: boole
           <GroupCard
             group={row.group}
             items={row.items}
-            pendingItems={pendingItems}
             expanded={term ? true : open.includes(row.group.id)}
             onToggle={() => toggle(row.group.id)}
             onSelect={(item) =>

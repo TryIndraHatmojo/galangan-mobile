@@ -1,4 +1,4 @@
-// Screen 5 "Isi realisasi tahap".
+// Screen 5b "Isi realisasi tahap": one stage value with notes and attachments, sent for approval.
 import { useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -8,71 +8,84 @@ import { AttachmentList } from '@/components/attachment-list';
 import { AttachmentPicker } from '@/components/attachment-picker';
 import { StageRow } from '@/components/stage-row';
 import { SubmissionCard } from '@/components/submission-card';
-import { Badge, Message, QueryState, ScreenHeader, Stat } from '@/components/ui/basics';
+import { Badge, Message, QueryState, ScreenHeader } from '@/components/ui/basics';
 import { Button } from '@/components/ui/button';
 import { AppText } from '@/components/ui/text';
 import { Colors, Fonts, Radius } from '@/constants/theme';
 import { usePeriodDetail, useSubmissions, useSubmitRealization } from '@/hooks/queries';
 import { MAX_NOTES } from '@/lib/attachments';
 import { confirm } from '@/lib/dialog';
-import { formatDateTime, percent, periodLabel, points } from '@/lib/format';
+import { formatDateTime, percent, periodLabel } from '@/lib/format';
 import { itemPreview } from '@/lib/progress';
-import type { LocalFile } from '@/lib/types';
+import type { Group, Item, LocalFile, PeriodDetail, Stage, Submission } from '@/lib/types';
 import { useAuth } from '@/providers/auth';
 
 export default function StageInputScreen() {
-  const params = useLocalSearchParams<{ periodId: string; itemId: string }>();
+  const params = useLocalSearchParams<{ periodId: string; itemId: string; stageId: string }>();
   const periodId = Number(params.periodId);
-  const router = useRouter();
-  const insets = useSafeAreaInsets();
-  const { can, user } = useAuth();
   const query = usePeriodDetail(periodId);
   const history = useSubmissions(periodId);
-  const save = useSubmitRealization(periodId);
-
-  // Only what the user changed, keyed by stage id.
-  const [edits, setEdits] = useState<Record<string, number | null>>({});
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
-  const [notes, setNotes] = useState('');
-  const [photos, setPhotos] = useState<LocalFile[]>([]);
-  const [documents, setDocuments] = useState<LocalFile[]>([]);
-  // The pending submission whose values were copied into the form, so it happens once.
-  // True once the user edits something, as opposed to values copied from a pending submission.
-  const [touched, setTouched] = useState(false);
-  const [seededId, setSeededId] = useState<number | null>(null);
 
   const period = query.data;
   const group = period?.groups.find((g) => g.items.some((i) => i.id === params.itemId));
   const item = group?.items.find((i) => i.id === params.itemId);
+  const stage = item?.stages.find((s) => s.id === params.stageId);
 
-  const stages = (item?.stages ?? []).map((stage) =>
-    stage.id in edits ? { ...stage, value: edits[stage.id] } : stage,
-  );
-  const changes = Object.fromEntries(
-    stages
-      .filter((stage, index) => stage.value !== item?.stages[index].value)
-      .map((stage) => [stage.id, stage.value]),
-  );
-  const itemSubmissions = (history.data ?? []).filter((entry) => entry.item_id === params.itemId);
-  // Sending again while one is pending updates that submission on the server.
-  const pending = itemSubmissions.find((entry) => entry.status === 'pending' && entry.submitted_by.id === user?.id);
-  const latest = itemSubmissions[0];
-  const rejection = !pending && latest?.status === 'rejected' ? latest : null;
-
-  if (pending && pending.id !== seededId) {
-    setSeededId(pending.id);
-    setEdits(pending.values);
-    setNotes(pending.notes ?? '');
+  // The form starts from a pending submission, so it waits for the history.
+  if (!period || !group || !item || !stage || history.isLoading) {
+    return (
+      <View style={styles.screen}>
+        <ScreenHeader back title="Isi realisasi" />
+        {period && !stage ? (
+          <Message title="Tahap tidak ditemukan" />
+        ) : (
+          <QueryState error={query.error} onRetry={query.refetch} />
+        )}
+      </View>
+    );
   }
 
-  const hasChanges = Object.keys(changes).length > 0;
-  const dirty = touched;
+  const submissions = (history.data ?? []).filter(
+    (entry) => entry.item_id === item.id && entry.stage_id === stage.id,
+  );
 
-  usePreventRemove(dirty && !saved, ({ repeat }) => {
+  return (
+    <StageForm period={period} group={group} item={item} stage={stage} submissions={submissions} />
+  );
+}
+
+type StageFormProps = {
+  period: PeriodDetail;
+  group: Group;
+  item: Item;
+  stage: Stage;
+  /** This stage's history, newest first. */
+  submissions: Submission[];
+};
+
+function StageForm({ period, group, item, stage, submissions }: StageFormProps) {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { can, user } = useAuth();
+  const save = useSubmitRealization(period.id);
+
+  // Sending again while one is pending updates that submission on the server.
+  const pending = submissions.find((entry) => entry.status === 'pending' && entry.submitted_by.id === user?.id);
+  const latest = submissions[0];
+  const rejection = !pending && latest?.status === 'rejected' ? latest : null;
+
+  const [value, setValue] = useState(pending ? pending.value : stage.value);
+  const [notes, setNotes] = useState(pending?.notes ?? '');
+  const [photos, setPhotos] = useState<LocalFile[]>([]);
+  const [documents, setDocuments] = useState<LocalFile[]>([]);
+  // True once the user edits something, as opposed to values copied from a pending submission.
+  const [touched, setTouched] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  usePreventRemove(touched && !saved, ({ repeat }) => {
     confirm({
       title: 'Buang perubahan?',
-      message: 'Perubahan pada item ini belum dikirim.',
+      message: 'Perubahan pada tahap ini belum dikirim.',
       confirmText: 'Buang',
       destructive: true,
       onConfirm: () => {
@@ -87,27 +100,17 @@ export default function StageInputScreen() {
     if (saved) router.back();
   }, [saved, router]);
 
-  if (!period || !item || !group) {
-    return (
-      <View style={styles.screen}>
-        <ScreenHeader back title="Isi realisasi" />
-        {period ? (
-          <Message title="Item tidak ditemukan" />
-        ) : (
-          <QueryState error={query.error} onRetry={query.refetch} />
-        )}
-      </View>
-    );
-  }
-
-  const preview = itemPreview(item, stages);
   const editable = can('realisasi.manage') && !period.closed && !item.cancelled;
-
-  const stageNames = Object.fromEntries(item.stages.map((stage) => [stage.id, stage.name]));
+  const preview = itemPreview(
+    item,
+    item.stages.map((other) => (other.id === stage.id ? { ...other, value } : other)),
+  );
+  // An empty value on an unmeasured stage would have nothing to change.
+  const sendable = touched && !(value === null && stage.value === null);
 
   const submit = () =>
     save.mutate(
-      { item: item.id, values: changes, notes, photos, documents },
+      { item: item.id, stage: stage.id, value, notes, photos, documents },
       { onSuccess: () => setSaved(true) },
     );
 
@@ -115,43 +118,11 @@ export default function StageInputScreen() {
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>
       <ScreenHeader
         back
-        overline={`${group.name} · ${periodLabel(period.label)}`}
-        title={item.name}
-        titleSize={18}>
-        <View style={styles.summary}>
-          <View style={styles.stats}>
-            <Stat
-              label="Progres item"
-              value={percent(preview.progress)}
-              size={22}
-              color={Colors.mint}
-              labelColor={Colors.onNavyMuted}
-            />
-            <Stat
-              label="Kontribusi"
-              value={points(preview.contribution)}
-              size={22}
-              color={Colors.surface}
-              labelColor={Colors.onNavyMuted}
-            />
-            <Stat
-              label="Bobot item"
-              value={percent(item.weight)}
-              size={22}
-              color={Colors.surface}
-              labelColor={Colors.onNavyMuted}
-            />
-          </View>
-          <AppText size={12} color={Colors.onNavyMuted}>
-            {preview.measured} dari {stages.length} tahap terukur · pratinjau, progres resmi berubah setelah disetujui
-          </AppText>
-          <AppText size={12} color={Colors.onNavyMuted}>
-            {item.previous_progress === null
-              ? 'Belum ada progres dari periode sebelumnya'
-              : `Progres item sebelumnya ${percent(item.previous_progress)}`}
-          </AppText>
-        </View>
-      </ScreenHeader>
+        overline={`${item.name} · ${periodLabel(period.label)}`}
+        title={stage.name}
+        titleSize={18}
+        subtitle={group.name}
+      />
 
       <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
         {period.closed && (
@@ -179,27 +150,19 @@ export default function StageInputScreen() {
             {rejection.review_note ? `: ${rejection.review_note}` : '.'}
           </AppText>
         )}
-        <View style={styles.columns}>
-          <AppText size={12} color={Colors.textMuted}>
-            Tahap · bobot
-          </AppText>
-          <AppText size={12} color={Colors.textMuted}>
-            Realisasi (0–100%)
-          </AppText>
-        </View>
-        {stages.map((stage) => (
-          <StageRow
-            key={stage.id}
-            stage={stage}
-            active={stage.id === activeId}
-            disabled={!editable || save.isPending}
-            onActivate={() => setActiveId(stage.id)}
-            onChange={(value) => {
-              setTouched(true);
-              setEdits((previous) => ({ ...previous, [stage.id]: value }));
-            }}
-          />
-        ))}
+
+        <StageRow
+          stage={stage}
+          value={value}
+          disabled={!editable || save.isPending}
+          onChange={(next) => {
+            setTouched(true);
+            setValue(next);
+          }}
+        />
+        <AppText size={12} color={Colors.textMuted}>
+          Pratinjau progres item {percent(preview.progress)}. Progres resmi berubah setelah disetujui.
+        </AppText>
 
         {editable && (
           <View style={styles.section}>
@@ -237,11 +200,11 @@ export default function StageInputScreen() {
           </View>
         )}
 
-        {itemSubmissions.length > 0 && (
+        {submissions.length > 0 && (
           <View style={styles.section}>
             <AppText weight="bold">Riwayat pengajuan</AppText>
-            {itemSubmissions.map((entry) => (
-              <SubmissionCard key={entry.id} submission={entry} stageNames={stageNames} />
+            {submissions.map((entry) => (
+              <SubmissionCard key={entry.id} submission={entry} />
             ))}
           </View>
         )}
@@ -260,7 +223,7 @@ export default function StageInputScreen() {
               title="Kirim untuk persetujuan"
               onPress={submit}
               loading={save.isPending}
-              disabled={!hasChanges}
+              disabled={!sendable}
               style={styles.save}
             />
           )}
@@ -272,8 +235,6 @@ export default function StageInputScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: Colors.background },
-  summary: { backgroundColor: Colors.navy800, borderRadius: Radius.hero, padding: 16, gap: 10 },
-  stats: { flexDirection: 'row', gap: 8 },
   list: { padding: 16, gap: 8 },
   notice: { backgroundColor: Colors.dangerBg, borderRadius: Radius.chip, padding: 12 },
   pending: { backgroundColor: Colors.amberBg, borderRadius: Radius.chip, padding: 12, gap: 8, alignItems: 'flex-start' },
@@ -290,7 +251,6 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.regular,
     fontSize: 15,
   },
-  columns: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 4 },
   footer: {
     backgroundColor: Colors.surface,
     borderTopWidth: 1,

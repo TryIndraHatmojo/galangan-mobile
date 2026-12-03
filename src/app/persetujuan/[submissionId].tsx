@@ -1,11 +1,11 @@
-// Review one submission: values, notes and files, then approve or reject it.
+// Review one stage submission: value, notes and files, then approve or reject it.
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AttachmentList } from '@/components/attachment-list';
-import { SubmissionValues } from '@/components/submission-card';
+import { submittedValue } from '@/components/submission-card';
 import { Card, Message, QueryState, ScreenHeader } from '@/components/ui/basics';
 import { Button } from '@/components/ui/button';
 import { AppText } from '@/components/ui/text';
@@ -51,7 +51,7 @@ export default function ReviewScreen() {
   const onApprove = () =>
     confirm({
       title: 'Setujui pengajuan?',
-      message: `Realisasi "${submission.item_name}" akan masuk ke progres proyek.`,
+      message: `Realisasi "${submission.stage_name}" pada "${submission.item_name}" akan masuk ke progres proyek.`,
       confirmText: 'Setujui',
       onConfirm: () => approve.mutate(target, { onSuccess: () => router.back() }),
     });
@@ -80,7 +80,12 @@ export default function ReviewScreen() {
 
         <Card style={styles.card}>
           <AppText weight="bold">Realisasi yang diajukan</AppText>
-          <SubmissionValues submission={submission} stageNames={submission.stages} />
+          <View style={styles.value}>
+            <AppText style={styles.grow}>{submission.stage_name}</AppText>
+            <AppText size={18} weight="bold" color={submission.value === null ? Colors.textMuted : Colors.text}>
+              {submittedValue(submission)}
+            </AppText>
+          </View>
         </Card>
 
         {submission.notes && (
@@ -163,6 +168,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: Colors.background },
   body: { padding: 16, gap: 12 },
   card: { gap: 8 },
+  value: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   notice: { backgroundColor: Colors.amberBg, borderRadius: Radius.chip, padding: 12 },
   input: {
     minHeight: 96,
