@@ -1,9 +1,10 @@
 import { Tabs } from 'expo-router/js-tabs';
-import { Calendar, House, SquareCheck, User, type LucideIcon } from 'lucide-react-native';
+import { Calendar, ClipboardCheck, House, SquareCheck, User, type LucideIcon } from 'lucide-react-native';
 import type { ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Colors, Fonts } from '@/constants/theme';
+import { usePendingSubmissions } from '@/hooks/queries';
 import { useAuth } from '@/providers/auth';
 
 const icon = (Icon: LucideIcon) =>
@@ -12,10 +13,13 @@ const icon = (Icon: LucideIcon) =>
   };
 
 export default function TabLayout() {
-  const { can } = useAuth();
+  const { can, user } = useAuth();
   const insets = useSafeAreaInsets();
   const canInput = can('realisasi.manage');
   const canBrowse = canInput || can('ringkasan.view');
+  const canApprove = can('realisasi.approve');
+  // The server refuses to approve your own submission, so those are not counted as work for you.
+  const waiting = (usePendingSubmissions().data ?? []).filter((entry) => entry.submitted_by.id !== user?.id).length;
 
   return (
     <Tabs
@@ -40,6 +44,15 @@ export default function TabLayout() {
       <Tabs.Screen
         name="input"
         options={{ title: 'Input', tabBarIcon: icon(SquareCheck), ...(!canInput && { href: null }) }}
+      />
+      <Tabs.Screen
+        name="persetujuan"
+        options={{
+          title: 'Persetujuan',
+          tabBarIcon: icon(ClipboardCheck),
+          tabBarBadge: waiting > 0 ? waiting : undefined,
+          ...(!canApprove && { href: null }),
+        }}
       />
       <Tabs.Screen name="profil" options={{ title: 'Profil', tabBarIcon: icon(User) }} />
     </Tabs>

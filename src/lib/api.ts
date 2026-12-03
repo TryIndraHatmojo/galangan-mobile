@@ -1,10 +1,14 @@
 import { storage } from './storage';
 import type {
+  LocalFile,
   LoginPayload,
-  MeasurementPayload,
   Period,
   PeriodDetail,
+  PendingSubmission,
   Project,
+  Submission,
+  SubmissionPayload,
+  SubmissionResult,
   Summary,
   User,
 } from './types';
@@ -39,6 +43,7 @@ export async function saveApiUrl(url: string) {
 }
 
 const TIMEOUT_MS = 30_000;
+const UPLOAD_TIMEOUT_MS = 120_000;
 
 export class ApiError extends Error {
   constructor(
@@ -57,6 +62,9 @@ let onUnauthorized: (() => void) | null = null;
 export function setToken(value: string | null) {
   token = value;
 }
+
+/** For requests made outside `request`, such as loading an attachment. */
+export const authHeaders = (): Record<string, string> => (token ? { Authorization: `Bearer ${token}` } : {});
 
 export function setUnauthorizedHandler(handler: (() => void) | null) {
   onUnauthorized = handler;
@@ -84,7 +92,8 @@ function messageFor(status: number, body: { message?: string; errors?: Record<st
 async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const sentToken = token;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const isUpload = body instanceof FormData;
+  const timer = setTimeout(() => controller.abort(), isUpload ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS);
 
   let response: Response;
   let text: string;
@@ -94,10 +103,11 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
       signal: controller.signal,
       headers: {
         Accept: 'application/json',
-        ...(body !== undefined && { 'Content-Type': 'application/json' }),
+        // A FormData body gets its Content-Type, with the boundary, from fetch.
+        ...(body !== undefined && !isUpload && { 'Content-Type': 'application/json' }),
         ...(sentToken && { Authorization: `Bearer ${sentToken}` }),
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : isUpload ? body : JSON.stringify(body),
     });
     text = await response.text();
   } catch {
@@ -124,6 +134,20 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
 
 const periodPath = (project: number, period: number) => `/projects/${project}/periods/${period}`;
 
+const filePart = (file: LocalFile) => ({ uri: file.uri, name: file.name, type: file.mimeType }) as unknown as Blob;
+
+function submissionForm({ item, stage, value, notes, photos, documents }: SubmissionPayload) {
+  const form = new FormData();
+  form.append('item', item);
+  form.append('stage', stage);
+  // An empty value tells the server to remove the stage's measurement.
+  form.append('value', value === null ? '' : String(value));
+  if (notes?.trim()) form.append('notes', notes.trim());
+  photos.forEach((file) => form.append('photos[]', filePart(file)));
+  documents.forEach((file) => form.append('documents[]', filePart(file)));
+  return form;
+}
+
 export const api = {
   login: (payload: LoginPayload) => request<{ token: string; user: User }>('/login', 'POST', payload),
   me: () => request<User>('/me'),
@@ -131,8 +155,17 @@ export const api = {
   projects: () => request<Project[]>('/projects'),
   periods: (project: number) => request<Period[]>(`/projects/${project}/periods`),
   period: (project: number, period: number) => request<PeriodDetail>(periodPath(project, period)),
-  saveMeasurements: (project: number, period: number, payload: MeasurementPayload) =>
-    request<unknown>(`${periodPath(project, period)}/measurements`, 'PUT', payload),
+  submitRealization: (project: number, period: number, payload: SubmissionPayload) =>
+    request<SubmissionResult>(`${periodPath(project, period)}/submissions`, 'POST', submissionForm(payload)),
+  submissions: (project: number, period: number, item?: string) =>
+    request<Submission[]>(`${periodPath(project, period)}/submissions${item ? `?item=${encodeURIComponent(item)}` : ''}`),
+  pendingSubmissions: () => request<PendingSubmission[]>('/submissions/pending'),
+  approveSubmission: (project: number, submission: number) =>
+    request<Submission>(`/projects/${project}/submissions/${submission}/approve`, 'POST'),
+  rejectSubmission: (project: number, submission: number, reviewNote: string) =>
+    request<Submission>(`/projects/${project}/submissions/${submission}/reject`, 'POST', {
+      review_note: reviewNote,
+    }),
   closePeriod: (project: number, period: number) =>
     request<PeriodDetail>(`${periodPath(project, period)}/close`, 'POST'),
   summary: (project: number) => request<Summary>(`/projects/${project}/summary`),

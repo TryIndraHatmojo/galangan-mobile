@@ -15,6 +15,7 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
 const BADGE = {
   amber: { bg: Colors.amberBg, text: Colors.amberText },
   success: { bg: Colors.successBg, text: Colors.successText },
+  danger: { bg: Colors.dangerBg, text: Colors.dangerText },
   neutral: { bg: Colors.subtle, text: Colors.textMuted },
   navy: { bg: Colors.navy700, text: Colors.mint },
 };

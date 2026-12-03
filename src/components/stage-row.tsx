@@ -4,31 +4,30 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { AppText } from '@/components/ui/text';
 import { Colors, Fonts, Radius } from '@/constants/theme';
-import { exactPercent, periodLabel } from '@/lib/format';
+import { compactPercent, periodLabel } from '@/lib/format';
 import { clampValue } from '@/lib/progress';
 import type { Stage } from '@/lib/types';
 
 const QUICK_VALUES = [0, 25, 50, 75, 100];
-// Up to three digits and four decimals, comma or dot.
-const TYPED_VALUE = /^\d{0,3}([.,]\d{0,4})?$/;
+// Up to three digits and two decimals, comma or dot.
+const TYPED_VALUE = /^\d{0,3}([.,]\d{0,2})?$/;
 
 type StageRowProps = {
   stage: Stage;
-  active: boolean;
+  /** The value being entered; `stage.value` is the approved one. */
+  value: number | null;
   disabled: boolean;
-  onActivate: () => void;
   onChange: (value: number | null) => void;
 };
 
-export function StageRow({ stage, active, disabled, onActivate, onChange }: StageRowProps) {
+export function StageRow({ stage, value, disabled, onChange }: StageRowProps) {
   // Text being typed; `null` while the field is not being edited.
   const [draft, setDraft] = useState<string | null>(null);
-  const { value, previous } = stage;
+  const { previous } = stage;
   const lower = previous !== null && value !== null && value < previous.value;
 
   const set = (next: number | null) => {
     setDraft(null);
-    onActivate();
     onChange(next);
   };
 
@@ -57,28 +56,25 @@ export function StageRow({ stage, active, disabled, onActivate, onChange }: Stag
   );
 
   return (
-    <View style={[styles.card, active && styles.active]}>
+    <View style={styles.card}>
       <View style={styles.row}>
-        <Pressable accessibilityRole="button" onPress={onActivate} style={styles.name}>
-          <AppText weight="bold">{stage.name}</AppText>
+        <View style={styles.name}>
+          <AppText weight="bold">Realisasi (0–100%)</AppText>
           <AppText size={12} color={Colors.textMuted}>
-            Bobot {exactPercent(stage.weight)}
+            Bobot tahap {compactPercent(stage.weight)}
           </AppText>
-        </Pressable>
+        </View>
 
         {stepButton(-1, 'Kurangi', Minus)}
         <TextInput
-          value={draft ?? (value === null ? '' : exactPercent(value))}
+          value={draft ?? (value === null ? '' : compactPercent(value))}
           placeholder="–"
           placeholderTextColor={Colors.textMuted}
           accessibilityLabel={`Realisasi ${stage.name} dalam persen`}
           editable={!disabled}
           keyboardType="decimal-pad"
           selectTextOnFocus
-          onFocus={() => {
-            setDraft(value === null ? '' : exactPercent(value).replace('%', ''));
-            onActivate();
-          }}
+          onFocus={() => setDraft(value === null ? '' : compactPercent(value).replace('%', ''))}
           onBlur={() => setDraft(null)}
           onChangeText={type}
           style={styles.value}
@@ -90,17 +86,17 @@ export function StageRow({ stage, active, disabled, onActivate, onChange }: Stag
       <View style={styles.previous}>
         <AppText size={12} color={Colors.textMuted}>
           {previous
-            ? `Sebelumnya ${exactPercent(previous.value)} · ${periodLabel(previous.period_label)}`
+            ? `Sebelumnya ${compactPercent(previous.value)} · ${periodLabel(previous.period_label)}`
             : 'Belum pernah diukur'}
         </AppText>
         {lower && (
           <AppText size={12} color={Colors.amberText} accessibilityLiveRegion="polite">
-            Lebih rendah dari nilai sebelumnya ({exactPercent(previous.value)})
+            Lebih rendah dari nilai sebelumnya ({compactPercent(previous.value)})
           </AppText>
         )}
       </View>
 
-      {active && !disabled && (
+      {!disabled && (
         <View style={styles.quick}>
           <View style={styles.chips}>
             {previous && (
@@ -109,7 +105,7 @@ export function StageRow({ stage, active, disabled, onActivate, onChange }: Stag
                 accessibilityState={{ selected: value === previous.value }}
                 onPress={() => set(previous.value)}
                 style={[styles.chip, value === previous.value && styles.chipSelected]}>
-                <AppText weight="bold">Sama ({exactPercent(previous.value)})</AppText>
+                <AppText weight="bold">Sama ({compactPercent(previous.value)})</AppText>
               </Pressable>
             )}
             {QUICK_VALUES.map((quick) => (
@@ -144,7 +140,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
   },
-  active: { borderColor: Colors.primary },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6, padding: 10, paddingBottom: 6, paddingLeft: 14 },
   name: { flex: 1, minHeight: 44, justifyContent: 'center' },
   previous: { paddingHorizontal: 14, paddingBottom: 10, gap: 2 },

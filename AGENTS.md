@@ -52,6 +52,14 @@ feat(login): tambah pengaturan alamat server
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - Docs: https://docs.expo.dev/router/introduction.md
 
+## Tampilan Angka
+
+Setiap nilai desimal yang tampil di view maksimal 2 digit di belakang koma.
+
+- Format angka lewat helper di `src/lib/format.ts` (`formatNumber`, `percent`, `compactPercent`, `points`, `deviation`, `fileSize`). Jangan menampilkan angka mentah, `toFixed`, atau `toLocaleString` langsung di komponen.
+- Kolom input angka desimal juga hanya menerima 2 digit di belakang koma.
+- Aturan ini hanya untuk tampilan dan input. Nilai dari server tidak dibulatkan sebelum dihitung atau dikirim kembali.
+
 ## Building with EAS
 
 Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.

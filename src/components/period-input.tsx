@@ -9,8 +9,8 @@ import { Button } from '@/components/ui/button';
 import { AppText } from '@/components/ui/text';
 import { Colors, Fonts, Radius } from '@/constants/theme';
 import { usePeriodDetail } from '@/hooks/queries';
-import { dateRange, exactPercent, formatNumber, percent, periodLabel } from '@/lib/format';
-import { measuredCount } from '@/lib/progress';
+import { dateRange, compactPercent, formatNumber, percent, periodLabel } from '@/lib/format';
+import { measuredCount, pendingCount } from '@/lib/progress';
 import type { Group, Item } from '@/lib/types';
 
 type GroupCardProps = {
@@ -66,9 +66,14 @@ function GroupCard({ group, items, expanded, onToggle, onSelect }: GroupCardProp
                 {item.name}
               </AppText>
               <AppText size={12} color={Colors.textMuted}>
-                Bobot {exactPercent(item.weight)} · {measuredCount(item)}/{item.stages.length} tahap
+                Bobot {compactPercent(item.weight)} · {measuredCount(item)}/{item.stages.length} tahap
                 {item.previous_progress !== null && ` · sebelumnya ${percent(item.previous_progress)}`}
               </AppText>
+              {pendingCount(item) > 0 && (
+                <AppText size={12} weight="bold" color={Colors.amberText}>
+                  {pendingCount(item)} tahap menunggu persetujuan
+                </AppText>
+              )}
             </View>
             {item.cancelled ? (
               <AppText size={12} weight="bold" color={Colors.amberText} style={styles.cancelled}>
