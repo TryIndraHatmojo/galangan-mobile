@@ -115,7 +115,7 @@ function StageForm({ period, group, item, stage, submissions }: StageFormProps) 
     );
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={styles.screen}>
+    <View style={styles.screen}>
       <ScreenHeader
         back
         overline={`${item.name} · ${periodLabel(period.label)}`}
@@ -124,91 +124,94 @@ function StageForm({ period, group, item, stage, submissions }: StageFormProps) 
         subtitle={group.name}
       />
 
-      <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
-        {period.closed && (
-          <AppText color={Colors.dangerText} style={styles.notice}>
-            Periode sudah ditutup. Nilai hanya bisa dilihat.
-          </AppText>
-        )}
-        {item.cancelled && (
-          <AppText color={Colors.dangerText} style={styles.notice}>
-            Item ini dibatalkan pada revisi periode ini. Nilai hanya bisa dilihat.
-          </AppText>
-        )}
-        {pending && (
-          <View style={styles.pending}>
-            <Badge label="Menunggu persetujuan" tone="amber" />
-            <AppText size={13} color={Colors.amberText}>
-              Dikirim {formatDateTime(pending.submitted_at)}. Mengirim lagi memperbarui pengajuan ini; lampiran lama tetap tersimpan.
+      {/* Only the scroll area avoids the keyboard, so the footer stays put underneath it. */}
+      <KeyboardAvoidingView behavior="padding" style={styles.body}>
+        <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
+          {period.closed && (
+            <AppText color={Colors.dangerText} style={styles.notice}>
+              Periode sudah ditutup. Nilai hanya bisa dilihat.
             </AppText>
-            <AttachmentList attachments={pending.attachments} />
-          </View>
-        )}
-        {rejection && (
-          <AppText color={Colors.dangerText} style={styles.notice}>
-            Pengajuan {formatDateTime(rejection.submitted_at)} ditolak oleh {rejection.reviewed_by ?? 'penyetuju'}
-            {rejection.review_note ? `: ${rejection.review_note}` : '.'}
-          </AppText>
-        )}
-
-        <StageRow
-          stage={stage}
-          value={value}
-          disabled={!editable || save.isPending}
-          onChange={(next) => {
-            setTouched(true);
-            setValue(next);
-          }}
-        />
-        <AppText size={12} color={Colors.textMuted}>
-          Pratinjau progres item {percent(preview.progress)}. Progres resmi berubah setelah disetujui.
-        </AppText>
-
-        {editable && (
-          <View style={styles.section}>
-            <View style={styles.sectionHead}>
-              <AppText weight="bold">Catatan</AppText>
-              <AppText size={12} color={Colors.textMuted}>
-                {notes.length}/{MAX_NOTES}
+          )}
+          {item.cancelled && (
+            <AppText color={Colors.dangerText} style={styles.notice}>
+              Item ini dibatalkan pada revisi periode ini. Nilai hanya bisa dilihat.
+            </AppText>
+          )}
+          {pending && (
+            <View style={styles.pending}>
+              <Badge label="Menunggu persetujuan" tone="amber" />
+              <AppText size={13} color={Colors.amberText}>
+                Dikirim {formatDateTime(pending.submitted_at)}. Mengirim lagi memperbarui pengajuan ini; lampiran lama tetap tersimpan.
               </AppText>
+              <AttachmentList attachments={pending.attachments} />
             </View>
-            <TextInput
-              value={notes}
-              onChangeText={(text) => {
-                setTouched(true);
-                setNotes(text);
-              }}
-              editable={!save.isPending}
-              multiline
-              maxLength={MAX_NOTES}
-              placeholder="Tulis keterangan pekerjaan (opsional)"
-              placeholderTextColor={Colors.textMuted}
-              accessibilityLabel="Catatan"
-              style={styles.notes}
-              textAlignVertical="top"
-            />
-            <AttachmentPicker
-              photos={photos}
-              documents={documents}
-              onChange={(next) => {
-                setTouched(true);
-                setPhotos(next.photos);
-                setDocuments(next.documents);
-              }}
-              disabled={save.isPending}
-            />
-          </View>
-        )}
+          )}
+          {rejection && (
+            <AppText color={Colors.dangerText} style={styles.notice}>
+              Pengajuan {formatDateTime(rejection.submitted_at)} ditolak oleh {rejection.reviewed_by ?? 'penyetuju'}
+              {rejection.review_note ? `: ${rejection.review_note}` : '.'}
+            </AppText>
+          )}
 
-        {submissions.length > 0 && (
-          <View style={styles.section}>
-            <AppText weight="bold">Riwayat pengajuan</AppText>
-            {submissions.map((entry) => (
-              <SubmissionCard key={entry.id} submission={entry} />
-            ))}
-          </View>
-        )}
-      </ScrollView>
+          <StageRow
+            stage={stage}
+            value={value}
+            disabled={!editable || save.isPending}
+            onChange={(next) => {
+              setTouched(true);
+              setValue(next);
+            }}
+          />
+          <AppText size={12} color={Colors.textMuted}>
+            Pratinjau progres item {percent(preview.progress)}. Progres resmi berubah setelah disetujui.
+          </AppText>
+
+          {editable && (
+            <View style={styles.section}>
+              <View style={styles.sectionHead}>
+                <AppText weight="bold">Catatan</AppText>
+                <AppText size={12} color={Colors.textMuted}>
+                  {notes.length}/{MAX_NOTES}
+                </AppText>
+              </View>
+              <TextInput
+                value={notes}
+                onChangeText={(text) => {
+                  setTouched(true);
+                  setNotes(text);
+                }}
+                editable={!save.isPending}
+                multiline
+                maxLength={MAX_NOTES}
+                placeholder="Tulis keterangan pekerjaan (opsional)"
+                placeholderTextColor={Colors.textMuted}
+                accessibilityLabel="Catatan"
+                style={styles.notes}
+                textAlignVertical="top"
+              />
+              <AttachmentPicker
+                photos={photos}
+                documents={documents}
+                onChange={(next) => {
+                  setTouched(true);
+                  setPhotos(next.photos);
+                  setDocuments(next.documents);
+                }}
+                disabled={save.isPending}
+              />
+            </View>
+          )}
+
+          {submissions.length > 0 && (
+            <View style={styles.section}>
+              <AppText weight="bold">Riwayat pengajuan</AppText>
+              {submissions.map((entry) => (
+                <SubmissionCard key={entry.id} submission={entry} />
+              ))}
+            </View>
+          )}
+        </ScrollView>
+      </KeyboardAvoidingView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
         {save.error && (
@@ -229,12 +232,13 @@ function StageForm({ period, group, item, stage, submissions }: StageFormProps) 
           )}
         </View>
       </View>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: Colors.background },
+  body: { flex: 1 },
   list: { padding: 16, gap: 8 },
   notice: { backgroundColor: Colors.dangerBg, borderRadius: Radius.chip, padding: 12 },
   pending: { backgroundColor: Colors.amberBg, borderRadius: Radius.chip, padding: 12, gap: 8, alignItems: 'flex-start' },
