@@ -6,7 +6,7 @@ import { STATUS_BADGE, submittedValue } from '@/components/submission-card';
 import { Badge } from '@/components/ui/basics';
 import { AppText } from '@/components/ui/text';
 import { Colors, Radius } from '@/constants/theme';
-import { exactPercent, periodLabel } from '@/lib/format';
+import { compactPercent, periodLabel } from '@/lib/format';
 import type { Stage } from '@/lib/types';
 
 export function StageCard({ stage, onPress }: { stage: Stage; onPress: () => void }) {
@@ -23,17 +23,17 @@ export function StageCard({ stage, onPress }: { stage: Stage; onPress: () => voi
           <View style={styles.flex}>
             <AppText weight="bold">{stage.name}</AppText>
             <AppText size={12} color={Colors.textMuted}>
-              Bobot {exactPercent(stage.weight)}
+              Bobot {compactPercent(stage.weight)}
             </AppText>
           </View>
           <AppText size={16} weight="bold" color={value === null ? Colors.textMuted : Colors.text}>
-            {value === null ? 'Belum diukur' : exactPercent(value)}
+            {value === null ? 'Belum diukur' : compactPercent(value)}
           </AppText>
         </View>
 
         {previous && (
           <AppText size={12} color={Colors.textMuted}>
-            Sebelumnya {exactPercent(previous.value)} · {periodLabel(previous.period_label)}
+            Sebelumnya {compactPercent(previous.value)} · {periodLabel(previous.period_label)}
           </AppText>
         )}
 

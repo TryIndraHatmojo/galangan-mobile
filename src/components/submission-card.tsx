@@ -5,7 +5,7 @@ import { AttachmentList } from '@/components/attachment-list';
 import { Badge, Card } from '@/components/ui/basics';
 import { AppText } from '@/components/ui/text';
 import { Colors } from '@/constants/theme';
-import { EMPTY, exactPercent, formatDateTime } from '@/lib/format';
+import { EMPTY, compactPercent, formatDateTime } from '@/lib/format';
 import type { Submission, SubmissionStatus } from '@/lib/types';
 
 export const STATUS_BADGE: Record<SubmissionStatus, { label: string; tone: 'amber' | 'success' | 'danger' }> = {
@@ -15,7 +15,7 @@ export const STATUS_BADGE: Record<SubmissionStatus, { label: string; tone: 'ambe
 };
 
 export const submittedValue = (submission: Submission) =>
-  submission.value === null ? 'Dikosongkan' : exactPercent(submission.value);
+  submission.value === null ? 'Dikosongkan' : compactPercent(submission.value);
 
 export function SubmissionCard({ submission }: { submission: Submission }) {
   const badge = STATUS_BADGE[submission.status];

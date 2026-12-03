@@ -4,13 +4,13 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { AppText } from '@/components/ui/text';
 import { Colors, Fonts, Radius } from '@/constants/theme';
-import { exactPercent, periodLabel } from '@/lib/format';
+import { compactPercent, periodLabel } from '@/lib/format';
 import { clampValue } from '@/lib/progress';
 import type { Stage } from '@/lib/types';
 
 const QUICK_VALUES = [0, 25, 50, 75, 100];
-// Up to three digits and four decimals, comma or dot.
-const TYPED_VALUE = /^\d{0,3}([.,]\d{0,4})?$/;
+// Up to three digits and two decimals, comma or dot.
+const TYPED_VALUE = /^\d{0,3}([.,]\d{0,2})?$/;
 
 type StageRowProps = {
   stage: Stage;
@@ -61,20 +61,20 @@ export function StageRow({ stage, value, disabled, onChange }: StageRowProps) {
         <View style={styles.name}>
           <AppText weight="bold">Realisasi (0–100%)</AppText>
           <AppText size={12} color={Colors.textMuted}>
-            Bobot tahap {exactPercent(stage.weight)}
+            Bobot tahap {compactPercent(stage.weight)}
           </AppText>
         </View>
 
         {stepButton(-1, 'Kurangi', Minus)}
         <TextInput
-          value={draft ?? (value === null ? '' : exactPercent(value))}
+          value={draft ?? (value === null ? '' : compactPercent(value))}
           placeholder="–"
           placeholderTextColor={Colors.textMuted}
           accessibilityLabel={`Realisasi ${stage.name} dalam persen`}
           editable={!disabled}
           keyboardType="decimal-pad"
           selectTextOnFocus
-          onFocus={() => setDraft(value === null ? '' : exactPercent(value).replace('%', ''))}
+          onFocus={() => setDraft(value === null ? '' : compactPercent(value).replace('%', ''))}
           onBlur={() => setDraft(null)}
           onChangeText={type}
           style={styles.value}
@@ -86,12 +86,12 @@ export function StageRow({ stage, value, disabled, onChange }: StageRowProps) {
       <View style={styles.previous}>
         <AppText size={12} color={Colors.textMuted}>
           {previous
-            ? `Sebelumnya ${exactPercent(previous.value)} · ${periodLabel(previous.period_label)}`
+            ? `Sebelumnya ${compactPercent(previous.value)} · ${periodLabel(previous.period_label)}`
             : 'Belum pernah diukur'}
         </AppText>
         {lower && (
           <AppText size={12} color={Colors.amberText} accessibilityLiveRegion="polite">
-            Lebih rendah dari nilai sebelumnya ({exactPercent(previous.value)})
+            Lebih rendah dari nilai sebelumnya ({compactPercent(previous.value)})
           </AppText>
         )}
       </View>
@@ -105,7 +105,7 @@ export function StageRow({ stage, value, disabled, onChange }: StageRowProps) {
                 accessibilityState={{ selected: value === previous.value }}
                 onPress={() => set(previous.value)}
                 style={[styles.chip, value === previous.value && styles.chipSelected]}>
-                <AppText weight="bold">Sama ({exactPercent(previous.value)})</AppText>
+                <AppText weight="bold">Sama ({compactPercent(previous.value)})</AppText>
               </Pressable>
             )}
             {QUICK_VALUES.map((quick) => (
